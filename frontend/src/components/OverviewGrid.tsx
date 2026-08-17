@@ -18,8 +18,8 @@ export const OverviewGrid: React.FC<OverviewGridProps> = ({
   return (
     <div className="space-y-6">
       {/* Overview Hero Banner */}
-      <div className="bg-gradient-to-r from-[#1F4B43] to-[#15342E] rounded-2xl p-7 text-white shadow-sm relative overflow-hidden">
-        <div className="relative z-10 max-w-3xl space-y-2.5">
+      <div className="bg-gradient-to-r from-[#1F4B43] to-[#15342E] rounded-2xl p-7 text-white shadow-sm relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative z-10 max-w-2xl space-y-2.5">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-white/90 text-xs font-medium border border-white/15">
             <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
             <span>AI Procurement Decision Intelligence</span>
@@ -30,6 +30,15 @@ export const OverviewGrid: React.FC<OverviewGridProps> = ({
           <p className="text-white/80 text-xs sm:text-sm leading-relaxed">
             Aluminium and PVC resin represent ~70% of ACG Films & Foils manufacturing cost. PriceGuard transforms 3–6 month probabilistic price curves into immediate, explainable purchasing actions.
           </p>
+        </div>
+
+        {/* Brand Emblem Widget */}
+        <div className="relative z-10 hidden sm:flex items-center justify-center p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-inner self-center">
+          <img
+            src="/logos/without text.svg"
+            alt="PriceGuard Logo"
+            className="w-16 h-16 object-contain brightness-0 invert opacity-95"
+          />
         </div>
 
         {/* Decorative background circle */}

@@ -25,8 +25,13 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="bg-[#FFFFFF] border-b border-[#DDD7CC] px-8 py-3.5 flex items-center justify-between sticky top-0 z-20">
-      {/* Left: Material Quick Switcher Tabs */}
+      {/* Left: Material Quick Switcher Tabs & Logo */}
       <div className="flex items-center gap-3">
+        <img
+          src="/logos/without text.svg"
+          alt="PriceGuard"
+          className="w-5 h-5 object-contain opacity-85 hidden sm:block"
+        />
         <div className="inline-flex p-1 bg-[#F7F5F0] rounded-lg border border-[#DDD7CC]/80">
           <button
             onClick={() => onSelectMaterial("aluminium")}

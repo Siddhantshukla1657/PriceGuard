@@ -48,8 +48,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div>
         <div className="p-5 border-b border-[#DDD7CC]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#1F4B43] flex items-center justify-center text-white shadow-sm">
-              <ShieldCheck className="w-5 h-5 text-[#F7F5F0]" strokeWidth={2} />
+            <div className="w-8 h-8 rounded-lg bg-[#F7F5F0] border border-[#DDD7CC] flex items-center justify-center p-1 shadow-2xs">
+              <img
+                src="/logos/without text.svg"
+                alt="PriceGuard Logo"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div>
               <h1 className="font-display font-bold text-lg text-[#1A1A1A] leading-tight">PriceGuard</h1>

@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .database import init_db, SessionLocal
 from .data_pipeline.ingest import run_full_pipeline
-from .services import ensure_forecasts_exist
+from .services import ensure_forecasts_exist, ensure_backtest_exists
 from .api import routes_materials, routes_forecast, routes_recommendation, routes_explain, routes_backtest, routes_sources, routes_simulation, routes_data
 
 app = FastAPI(
@@ -43,9 +43,10 @@ def startup_event():
         count = db.query(Material).count()
         if count == 0:
             run_full_pipeline(db)
-        # Always ensure forecasts are current
+        # Always ensure forecasts and backtests are current and warmed up in DB
         for mat_id in ["aluminium", "pvc_resin"]:
             ensure_forecasts_exist(db, mat_id)
+            ensure_backtest_exists(db, mat_id)
     finally:
         db.close()
 

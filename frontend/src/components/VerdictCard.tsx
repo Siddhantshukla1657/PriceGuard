@@ -71,10 +71,15 @@ export const VerdictCard: React.FC<VerdictCardProps> = ({
       {/* Background Accent Gradients */}
       <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-white/5 blur-2xl pointer-events-none" />
 
-      {/* Header Row: Material, Tag & Regime Indicator */}
+      {/* Header Row: Logo, Material, Tag & Regime Indicator */}
       <div className="flex items-center justify-between relative z-10 mb-4">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-white/80">
+        <div className="flex items-center gap-2.5">
+          <img
+            src="/logos/without text.svg"
+            alt="PriceGuard"
+            className="w-4 h-4 object-contain brightness-0 invert opacity-90"
+          />
+          <span className="text-xs font-semibold uppercase tracking-wider text-white/90">
             {materialId === "aluminium" ? "Aluminium Strategy" : "PVC Resin Strategy"}
           </span>
           <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${config.badge}`}>

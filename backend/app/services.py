@@ -163,23 +163,119 @@ def ensure_forecasts_exist(db: Session, material_id: str, force: bool = False):
     db.commit()
 
 
-def get_backtest(db: Session, material_id: str) -> Dict:
-    """Run or retrieve backtest results."""
+def ensure_backtest_exists(db: Session, material_id: str, force: bool = False):
+    """
+    Run and persist walk-forward backtest results in the database if not present
+    or if force=True.
+    """
+    if not force:
+        existing_count = db.query(BacktestResult).filter_by(material_id=material_id).count()
+        if existing_count > 0:
+            return
+
     prices = _load_prices(db, material_id)
     crude = _load_macro(db, "CRUDE_OIL_BRENT")
     usd = _load_macro(db, "USD_INDEX")
     china_prod = _load_macro(db, "CHINA_ALUM_PRODUCTION") if material_id == "aluminium" else None
 
     if len(prices) < 20:
-        return {
-            "pg_mape": 0.0, "naive_mape": 0.0,
-            "pg_directional_accuracy": 0.0, "naive_directional_accuracy": 0.0,
-            "backtest_periods": 0, "backtest_start": "N/A", "backtest_end": "N/A",
-            "series": [],
-        }
+        return
 
     crude_aligned = crude.reindex(prices.index, method="nearest")
     usd_aligned = usd.reindex(prices.index, method="nearest")
     china_aligned = china_prod.reindex(prices.index, method="nearest") if china_prod is not None else None
 
-    return run_walk_forward_backtest(prices, crude_aligned, usd_aligned, china_aligned)
+    bt_dict = run_walk_forward_backtest(prices, crude_aligned, usd_aligned, china_aligned)
+
+    # Clear previous backtest records
+    db.query(BacktestResult).filter_by(material_id=material_id).delete()
+
+    for item in bt_dict.get("series", []):
+        # parse period 'YYYY-MM' to date
+        parts = item["period"].split("-")
+        p_date = date(int(parts[0]), int(parts[1]), 1)
+        
+        db.add(BacktestResult(
+            id=str(uuid.uuid4()),
+            material_id=material_id,
+            period_date=p_date,
+            actual_price=item["actual"],
+            pg_p50_forecast=item["pg_forecast"],
+            naive_forecast=item["naive_forecast"],
+            pg_abs_error=item["pg_abs_error"],
+            naive_abs_error=item["naive_abs_error"],
+            pg_direction_correct=item["pg_direction_correct"],
+            naive_direction_correct=item["naive_direction_correct"],
+            regime=item.get("regime", "calm"),
+            generated_at=datetime.utcnow(),
+        ))
+    db.commit()
+
+
+def get_backtest(db: Session, material_id: str) -> Dict:
+    """Retrieve precomputed backtest results in milliseconds from DB."""
+    ensure_backtest_exists(db, material_id)
+
+    rows = (
+        db.query(BacktestResult)
+        .filter_by(material_id=material_id)
+        .order_by(BacktestResult.period_date.asc())
+        .all()
+    )
+
+    if not rows:
+        return {
+            "pg_mape": 0.0,
+            "naive_mape": 0.0,
+            "pg_directional_accuracy": 0.0,
+            "naive_directional_accuracy": 0.0,
+            "backtest_periods": 0,
+            "backtest_start": "N/A",
+            "backtest_end": "N/A",
+            "series": [],
+        }
+
+    series_records = []
+    pg_errors = []
+    naive_errors = []
+    pg_dir_correct = 0
+    naive_dir_correct = 0
+    total_periods = len(rows)
+
+    for r in rows:
+        period_str = r.period_date.strftime("%Y-%m")
+        series_records.append({
+            "period": period_str,
+            "actual": round(r.actual_price, 1),
+            "pg_forecast": round(r.pg_p50_forecast, 1),
+            "naive_forecast": round(r.naive_forecast, 1),
+            "pg_abs_error": round(r.pg_abs_error, 1),
+            "naive_abs_error": round(r.naive_abs_error, 1),
+            "pg_direction_correct": bool(r.pg_direction_correct),
+            "naive_direction_correct": bool(r.naive_direction_correct),
+            "regime": r.regime or "calm",
+        })
+        if r.actual_price != 0:
+            pg_errors.append(abs(r.pg_abs_error / r.actual_price))
+            naive_errors.append(abs(r.naive_abs_error / r.actual_price))
+        if r.pg_direction_correct:
+            pg_dir_correct += 1
+        if r.naive_direction_correct:
+            naive_dir_correct += 1
+
+    pg_mape = (sum(pg_errors) / len(pg_errors) * 100) if pg_errors else 0.0
+    naive_mape = (sum(naive_errors) / len(naive_errors) * 100) if naive_errors else 0.0
+    pg_dir_acc = (pg_dir_correct / total_periods * 100) if total_periods > 0 else 0.0
+    naive_dir_acc = (naive_dir_correct / total_periods * 100) if total_periods > 0 else 0.0
+
+    return {
+        "pg_mape": round(pg_mape, 2),
+        "naive_mape": round(naive_mape, 2),
+        "pg_directional_accuracy": round(pg_dir_acc, 1),
+        "naive_directional_accuracy": round(naive_dir_acc, 1),
+        "backtest_periods": total_periods,
+        "backtest_start": series_records[0]["period"] if series_records else "N/A",
+        "backtest_end": series_records[-1]["period"] if series_records else "N/A",
+        "series": series_records,
+    }
+

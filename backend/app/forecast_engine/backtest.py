@@ -6,6 +6,16 @@ Reports MAPE and Directional Accuracy for both PriceGuard and the naive baseline
 import numpy as np
 import pandas as pd
 from typing import Dict, List, Tuple
+from ..data_pipeline.feature_engineering import build_feature_frame, get_feature_names
+from .regime import classify_regimes
+
+try:
+    import lightgbm as lgb
+    HAS_LGB = True
+except ImportError:
+    HAS_LGB = False
+
+from sklearn.ensemble import GradientBoostingRegressor
 
 
 def naive_forecast(prices: pd.Series, t: int) -> float:
@@ -43,22 +53,20 @@ def run_walk_forward_backtest(
 ) -> Dict:
     """
     Walk-forward expanding-window backtest.
-    For each test period t (from min_train_periods onward):
-      - Train on data up to t-1
-      - Forecast t
-      - Compare to actual and naive
+    Precomputes feature frame once and trains fast 1-step ahead models for each period t.
     """
-    from .model import run_forecast
-    from .regime import classify_regimes
-
     regimes = classify_regimes(prices)
     n = len(prices)
+
+    features_df = build_feature_frame(prices, crude_oil, usd_index, china_production)
+    features_df["price"] = prices.reindex(features_df.index)
+    features_df["target_next_price"] = features_df["price"].shift(-1)
+    feat_cols = [c for c in get_feature_names() if c in features_df.columns]
 
     pg_actuals, pg_predictions, naive_predictions, prev_prices = [], [], [], []
     series_records = []
 
     for t in range(min_train_periods, n):
-        train_prices = prices.iloc[:t]
         actual_price = float(prices.iloc[t])
         actual_date = prices.index[t]
         prev_price = float(prices.iloc[t - 1])
@@ -66,19 +74,40 @@ def run_walk_forward_backtest(
         # Naive forecast
         naive_pred = naive_forecast(prices, t - 1)
 
-        # PriceGuard forecast
-        try:
-            train_crude = crude_oil.reindex(train_prices.index, method="nearest")
-            train_usd = usd_index.reindex(train_prices.index, method="nearest")
-            train_china = None
-            if china_production is not None:
-                train_china = china_production.reindex(train_prices.index, method="nearest")
+        # Train on history up to t-1 to predict price at t
+        df_train = features_df.iloc[:t].dropna(subset=feat_cols + ["target_next_price"])
+        test_row = features_df.iloc[t - 1:t][feat_cols]
 
-            current_regime = str(regimes.iloc[t - 1])
-            result = run_forecast(train_prices, train_crude, train_usd, train_china, current_regime)
-            pg_pred = result["forecasts"][0]["p50"] if result["forecasts"] else naive_pred
-        except Exception:
-            pg_pred = naive_pred
+        pg_pred = naive_pred
+        if len(df_train) >= 10 and not test_row.isna().any().any():
+            try:
+                regime_t = str(regimes.iloc[t - 1])
+                if HAS_LGB:
+                    model = lgb.LGBMRegressor(
+                        objective="quantile",
+                        alpha=0.50,
+                        n_estimators=35,
+                        learning_rate=0.05,
+                        max_depth=3,
+                        num_leaves=8,
+                        min_child_samples=3,
+                        verbose=-1,
+                        random_state=42,
+                    )
+                else:
+                    model = GradientBoostingRegressor(
+                        loss="quantile",
+                        alpha=0.50,
+                        n_estimators=35,
+                        learning_rate=0.05,
+                        max_depth=3,
+                        min_samples_leaf=2,
+                        random_state=42,
+                    )
+                model.fit(df_train[feat_cols], df_train["target_next_price"])
+                pg_pred = float(model.predict(test_row)[0])
+            except Exception:
+                pg_pred = naive_pred
 
         pg_abs_err = abs(actual_price - pg_pred)
         naive_abs_err = abs(actual_price - naive_pred)

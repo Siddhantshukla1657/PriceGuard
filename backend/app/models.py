@@ -137,6 +137,7 @@ class BacktestResult(Base):
     naive_abs_error = Column(Float, nullable=False)
     pg_direction_correct = Column(Boolean, nullable=False)
     naive_direction_correct = Column(Boolean, nullable=False)
+    regime = Column(String, nullable=True, default="calm")
     generated_at = Column(DateTime, default=datetime.utcnow)
 
 

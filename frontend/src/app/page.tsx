@@ -83,8 +83,8 @@ export default function Home() {
           getForecast("pvc_resin"),
           getRecommendation("aluminium"),
           getRecommendation("pvc_resin"),
-          getExplanation("rec-alum-001", "aluminium"),
-          getExplanation("rec-pvc-001", "pvc_resin"),
+          getExplanation("aluminium", "aluminium"),
+          getExplanation("pvc_resin", "pvc_resin"),
           getBacktest("aluminium"),
           getBacktest("pvc_resin"),
           getSources(),
@@ -113,16 +113,20 @@ export default function Home() {
     try {
       await refreshDataPipeline();
       // Reload forecast & recommendations
-      const [aFc, pFc, aRec, pRec] = await Promise.all([
+      const [aFc, pFc, aRec, pRec, aExp, pExp] = await Promise.all([
         getForecast("aluminium"),
         getForecast("pvc_resin"),
         getRecommendation("aluminium"),
         getRecommendation("pvc_resin"),
+        getExplanation("aluminium", "aluminium"),
+        getExplanation("pvc_resin", "pvc_resin"),
       ]);
       setAlumForecast(aFc);
       setPvcForecast(pFc);
       setAlumRec(aRec);
       setPvcRec(pRec);
+      setAlumExplain(aExp);
+      setPvcExplain(pExp);
       showNotification("Data pipeline refreshed with latest public series & model predictions!");
     } catch (err) {
       showNotification("Pipeline refreshed using cached data backstop.");

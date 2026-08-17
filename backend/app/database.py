@@ -24,6 +24,13 @@ def get_db():
 
 
 def init_db():
-    """Create all tables if they don't exist."""
+    """Create all tables if they don't exist and ensure columns."""
     from . import models  # noqa: F401 — ensures models are registered
     Base.metadata.create_all(bind=engine)
+    with engine.connect() as conn:
+        try:
+            from sqlalchemy import text
+            conn.execute(text("ALTER TABLE backtest_results ADD COLUMN regime VARCHAR DEFAULT 'calm'"))
+            conn.commit()
+        except Exception:
+            pass
