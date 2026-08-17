@@ -10,6 +10,8 @@ export interface MaterialInfo {
   current_date: string | null;
   recommendation: "BUY" | "WAIT" | "HEDGE" | null;
   recommendation_confidence: number | null;
+  one_line_reason?: string | null;
+  regime?: string | null;
 }
 
 export interface ForecastPoint {

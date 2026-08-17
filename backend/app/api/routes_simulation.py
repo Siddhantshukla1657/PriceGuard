@@ -16,7 +16,7 @@ class SimulationRequest(BaseModel):
     material_id: str
     inventory_days: float = 45.0
     wacc_pct: float = 10.0
-    target_stock_days: float = 60.0
+    target_stock_days: float = 45.0
 
 
 @router.post("/decision/simulate")

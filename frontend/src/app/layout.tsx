@@ -5,8 +5,12 @@ export const metadata: Metadata = {
   title: "PriceGuard — AI Raw Material Buying Advisor",
   description: "Decision-first AI procurement recommendation engine for Aluminium and PVC resin for ACG Films & Foils.",
   icons: {
-    icon: "/logos/without text.svg",
-    shortcut: "/logos/without text.svg",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/favicon.ico",
     apple: "/logos/without text.png",
   },
 };

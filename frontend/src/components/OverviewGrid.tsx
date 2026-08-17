@@ -49,8 +49,9 @@ export const OverviewGrid: React.FC<OverviewGridProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {materials.map((mat) => {
           const isAlum = mat.id === "aluminium";
-          const rec = mat.recommendation || (isAlum ? "HEDGE" : "WAIT");
-          const confidence = mat.recommendation_confidence || (isAlum ? 0.82 : 0.76);
+          const rec = mat.recommendation ?? "WAIT";
+          const confidence = mat.recommendation_confidence ?? 0.75;
+          const isShock = mat.regime === "shock";
 
           const badgeStyles = {
             BUY: "bg-[#1F4B43] text-white border-[#1F4B43]",
@@ -61,7 +62,9 @@ export const OverviewGrid: React.FC<OverviewGridProps> = ({
           return (
             <div
               key={mat.id}
-              className="pg-card p-6 bg-white flex flex-col justify-between hover:shadow-md transition-all duration-300 border border-[#DDD7CC]"
+              className={`pg-card p-6 bg-white flex flex-col justify-between hover:shadow-md transition-all duration-300 border ${
+                isShock ? "border-[#C24E2E]/40" : "border-[#DDD7CC]"
+              }`}
             >
               <div className="space-y-4">
                 {/* Header: Name, Unit, Category */}
@@ -91,7 +94,7 @@ export const OverviewGrid: React.FC<OverviewGridProps> = ({
                   <div>
                     <div className="text-[11px] text-[#6B6459]">Current Spot Price</div>
                     <div className="font-mono-numbers text-xl font-bold text-[#1A1A1A]">
-                      ${mat.current_price?.toLocaleString()}
+                      {mat.current_price !== null ? `$${mat.current_price.toLocaleString()}` : "—"}
                       <span className="text-[11px] font-normal text-[#6B6459] ml-1">{mat.unit}</span>
                     </div>
                   </div>
@@ -104,23 +107,16 @@ export const OverviewGrid: React.FC<OverviewGridProps> = ({
                   </div>
                 </div>
 
-                {/* Key Driver Summary */}
+                {/* Key Driver Summary (from live reason) */}
                 <div className="text-xs text-[#6B6459] leading-relaxed">
-                  {isAlum ? (
-                    <div className="flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#C24E2E] mt-1.5 shrink-0" />
-                      <span>
-                        <strong>Shock Regime Alert:</strong> China production approaching 45Mt cap (99.8%) with elevated 3-month volatility. Recommendation is to hedge near-term exposure.
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#1F4B43] mt-1.5 shrink-0" />
-                      <span>
-                        <strong>Calm Market Regime:</strong> Ethylene & crude feedstock costs softening in Asia. Adequate 45-day stock allows waiting for cheaper entry.
-                      </span>
-                    </div>
-                  )}
+                  <div className="flex items-start gap-2">
+                    <span className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${isShock ? "bg-[#C24E2E]" : "bg-[#1F4B43]"}`} />
+                    <span>
+                      {mat.one_line_reason || (isShock
+                        ? "Elevated volatility regime detected. Recommend risk-mitigating posture."
+                        : "Market in calm structural regime. Position calibrated against inventory position.")}
+                    </span>
+                  </div>
                 </div>
               </div>
 

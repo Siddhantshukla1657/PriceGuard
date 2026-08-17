@@ -27,11 +27,15 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
   useEffect(() => {
     let isCurrent = true;
     setIsLoading(true);
+    setResult(null); // clear stale result immediately on param change
     simulateDecision(material, inventoryDays, waccPct)
       .then((res) => {
-        if (isCurrent) setResult(res);
+        if (isCurrent) {
+          setResult(res);
+          setIsLoading(false);
+        }
       })
-      .finally(() => {
+      .catch(() => {
         if (isCurrent) setIsLoading(false);
       });
 
@@ -48,12 +52,12 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
     { label: "High Interest Environment (18% WACC)", inv: 45, wacc: 18 },
   ];
 
-  const action = result?.action || "WAIT";
-  const badgeConfig = {
+  const action = result?.action ?? null;
+  const badgeConfig = action ? ({
     BUY: { bg: "bg-[#1F4B43]", text: "text-white", border: "border-[#1F4B43]" },
     WAIT: { bg: "bg-[#B8862E]", text: "text-white", border: "border-[#B8862E]" },
     HEDGE: { bg: "bg-[#7A3B69]", text: "text-white", border: "border-[#7A3B69]" },
-  }[action];
+  }[action]) : { bg: "bg-[#DDD7CC]", text: "text-[#6B6459]", border: "border-[#DDD7CC]" };
 
   return (
     <div className="space-y-6">
@@ -186,20 +190,32 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
             </div>
 
             {/* Big Action Badge */}
-            <div className="p-6 rounded-2xl bg-[#F7F5F0] border border-[#DDD7CC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className={`p-6 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-300 ${
+              isLoading || !result
+                ? "bg-[#F7F5F0] border-[#DDD7CC] animate-pulse"
+                : "bg-[#F7F5F0] border-[#DDD7CC]"
+            }`}>
               <div>
                 <div className="text-xs text-[#6B6459] font-medium uppercase tracking-wider">
                   Simulated Verdict
                 </div>
                 <div className="font-display text-5xl font-bold tracking-tight text-[#1A1A1A] uppercase mt-1">
-                  {action}
+                  {isLoading || !action ? (
+                    <span className="inline-block w-32 h-12 bg-[#DDD7CC] rounded-lg" />
+                  ) : (
+                    action
+                  )}
                 </div>
               </div>
 
               <div className="text-right">
                 <div className="text-xs text-[#6B6459] font-medium">Confidence</div>
                 <div className="font-mono-numbers text-3xl font-bold text-[#1F4B43]">
-                  {((result?.confidence || 0.75) * 100).toFixed(0)}%
+                  {isLoading || !result ? (
+                    <span className="inline-block w-16 h-8 bg-[#DDD7CC] rounded" />
+                  ) : (
+                    `${(result.confidence * 100).toFixed(0)}%`
+                  )}
                 </div>
               </div>
             </div>
@@ -209,8 +225,10 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
               <h4 className="text-xs font-semibold uppercase tracking-wider text-[#6B6459]">
                 Adjusted Decision Rationale
               </h4>
-              <p className="text-sm text-[#1A1A1A] leading-relaxed p-4 rounded-xl bg-white border border-[#DDD7CC]/80">
-                {result?.one_line_reason}
+              <p className={`text-sm text-[#1A1A1A] leading-relaxed p-4 rounded-xl bg-white border border-[#DDD7CC]/80 min-h-[3rem] ${
+                isLoading ? "animate-pulse text-transparent bg-[#F7F5F0]" : ""
+              }`}>
+                {isLoading ? "Recalculating..." : (result?.one_line_reason ?? "—")}
               </p>
             </div>
 
@@ -218,20 +236,20 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
               <div className="p-3 rounded-lg bg-[#F7F5F0] border border-[#DDD7CC]/60 text-xs">
                 <div className="text-[#6B6459] text-[11px]">Spot Price</div>
-                <div className="font-mono-numbers font-bold text-[#1A1A1A]">
-                  ${result?.current_price?.toLocaleString()}
+                <div className={`font-mono-numbers font-bold text-[#1A1A1A] ${isLoading ? "animate-pulse text-[#DDD7CC]" : ""}`}>
+                  {result ? `$${result.current_price?.toLocaleString()}` : "—"}
                 </div>
               </div>
               <div className="p-3 rounded-lg bg-[#F7F5F0] border border-[#DDD7CC]/60 text-xs">
                 <div className="text-[#6B6459] text-[11px]">Expected p50</div>
-                <div className="font-mono-numbers font-bold text-[#1F4B43]">
-                  ${result?.p50?.toLocaleString()}
+                <div className={`font-mono-numbers font-bold text-[#1F4B43] ${isLoading ? "animate-pulse text-[#DDD7CC]" : ""}`}>
+                  {result ? `$${result.p50?.toLocaleString()}` : "—"}
                 </div>
               </div>
               <div className="p-3 rounded-lg bg-[#F7F5F0] border border-[#DDD7CC]/60 text-xs col-span-2 sm:col-span-1">
                 <div className="text-[#6B6459] text-[11px]">Market Regime</div>
-                <div className="font-mono-numbers font-bold uppercase text-[#1A1A1A]">
-                  {result?.regime}
+                <div className={`font-mono-numbers font-bold uppercase text-[#1A1A1A] ${isLoading ? "animate-pulse text-[#DDD7CC]" : ""}`}>
+                  {result?.regime ?? "—"}
                 </div>
               </div>
             </div>
