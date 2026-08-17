@@ -189,7 +189,7 @@ export default function Home() {
       <div className="flex min-h-screen items-center justify-center bg-[#F7F5F0]">
         <div className="flex flex-col items-center gap-4">
           <img
-            src="/logos/without text.svg"
+            src="/logos/variation_2.svg"
             alt="PriceGuard"
             className="w-12 h-12 object-contain animate-pulse"
           />
@@ -205,7 +205,7 @@ export default function Home() {
       <div className="flex min-h-screen items-center justify-center bg-[#F7F5F0]">
         <div className="max-w-md text-center space-y-4 p-8 bg-white rounded-2xl border border-[#DDD7CC] shadow-sm">
           <img
-            src="/logos/without text.svg"
+            src="/logos/variation_2.svg"
             alt="PriceGuard"
             className="w-10 h-10 object-contain mx-auto opacity-40"
           />

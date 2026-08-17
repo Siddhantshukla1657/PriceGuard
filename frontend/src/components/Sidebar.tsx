@@ -50,7 +50,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#F7F5F0] border border-[#DDD7CC] flex items-center justify-center p-1 shadow-2xs">
               <img
-                src="/logos/without text.svg"
+                src="/logos/variation_2.svg"
                 alt="PriceGuard Logo"
                 className="w-full h-full object-contain"
               />

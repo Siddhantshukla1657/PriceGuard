@@ -28,7 +28,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Left: Material Quick Switcher Tabs & Logo */}
       <div className="flex items-center gap-3">
         <img
-          src="/logos/without text.svg"
+          src="/logos/variation_2.svg"
           alt="PriceGuard"
           className="w-5 h-5 object-contain opacity-85 hidden sm:block"
         />

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
       { url: "/icon.svg", type: "image/svg+xml" },
     ],
     shortcut: "/favicon.ico",
-    apple: "/logos/without text.png",
+    apple: "/logos/variation_2.png",
   },
 };
 

@@ -35,7 +35,7 @@ export const OverviewGrid: React.FC<OverviewGridProps> = ({
         {/* Brand Emblem Widget */}
         <div className="relative z-10 hidden sm:flex items-center justify-center p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-inner self-center">
           <img
-            src="/logos/without text.svg"
+            src="/logos/variation_2.svg"
             alt="PriceGuard Logo"
             className="w-16 h-16 object-contain brightness-0 invert opacity-95"
           />

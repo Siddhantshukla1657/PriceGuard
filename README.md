@@ -1,19 +1,17 @@
-<p align="center">
-  <img src="frontend/public/logos/with%20text.svg" width="360" alt="PriceGuard Logo" />
-</p>
+<div align="center">
+  <img src="frontend/public/logos/variation_1.svg" width="360" alt="PriceGuard Logo" />
 
-<p align="center">
-  <strong>AI-Powered Raw Material Buying Advisor for ACG Films & Foils</strong>
-</p>
+  <h3>AI-Powered Raw Material Buying Advisor for ACG Films & Foils</h3>
 
-<p align="center">
-  <a href="https://python.org"><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat&logo=python&logoColor=white" alt="Python" /></a>
-  <a href="https://fastapi.tiangolo.com"><img src="https://img.shields.io/badge/FastAPI-0.115-009688?style=flat&logo=fastapi&logoColor=white" alt="FastAPI" /></a>
-  <a href="https://nextjs.org"><img src="https://img.shields.io/badge/Next.js-16-000000?style=flat&logo=next.js&logoColor=white" alt="Next.js" /></a>
-  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.0-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript" /></a>
-  <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/Tailwind_CSS-4.0-06B6D4?style=flat&logo=tailwindcss&logoColor=white" alt="Tailwind" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License" /></a>
-</p>
+  <p>
+    <a href="https://python.org"><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat&logo=python&logoColor=white" alt="Python" /></a>
+    <a href="https://fastapi.tiangolo.com"><img src="https://img.shields.io/badge/FastAPI-0.115-009688?style=flat&logo=fastapi&logoColor=white" alt="FastAPI" /></a>
+    <a href="https://nextjs.org"><img src="https://img.shields.io/badge/Next.js-16-000000?style=flat&logo=next.js&logoColor=white" alt="Next.js" /></a>
+    <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.0-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript" /></a>
+    <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/Tailwind_CSS-4.0-06B6D4?style=flat&logo=tailwindcss&logoColor=white" alt="Tailwind" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3" /></a>
+  </p>
+</div>
 
 ---
 
@@ -94,69 +92,79 @@ graph TD
 
 ```text
 priceguard/
-|-- backend/
-|   |-- app/
-|   |   |-- api/
-|   |   |   |-- routes_materials.py       # Material catalogue & spot prices
-|   |   |   |-- routes_forecast.py        # Quantile curves & confidence bands
-|   |   |   |-- routes_recommendation.py  # Buy/Wait/Hedge verdicts
-|   |   |   |-- routes_explain.py         # SHAP attribution & citations
-|   |   |   |-- routes_backtest.py        # Walk-forward validation results
-|   |   |   |-- routes_sources.py         # Verified sources catalog & assumptions
-|   |   |   |-- routes_simulation.py      # Live sensitivity parameter simulation
-|   |   |   `-- routes_data.py            # On-demand pipeline refresh trigger
-|   |   |-- data_pipeline/
-|   |   |   |-- feature_engineering.py    # Cap proximity, PVC route indices, momentum
-|   |   |   |-- ingest.py                 # SQLite database population & pipeline
-|   |   |   `-- seed_data.py              # Curated 2021-2026 historical series & citations
-|   |   |-- decision_engine/
-|   |   |   |-- engine.py                 # Buy / Wait / Hedge evaluation logic
-|   |   |   `-- explainability.py         # Factor template mapping & attribution
-|   |   |-- forecast_engine/
-|   |   |   |-- backtest.py               # Walk-forward validator vs naive baseline
-|   |   |   |-- model.py                  # LightGBM quantile regression engine
-|   |   |   `-- regime.py                 # Calm vs shock volatility classifier
-|   |   |-- config.py                     # App configuration & procurement defaults
-|   |   |-- database.py                   # SQLite connection & schema initialization
-|   |   |-- main.py                       # FastAPI application bootstrap & CORS
-|   |   |-- models.py                     # SQLAlchemy ORM & Pydantic schemas
-|   |   `-- services.py                   # Service layer connecting models & API
-|   |-- requirements.txt                  # Python dependencies
-|   |-- run_server.py                     # Backend server entrypoint
-|   `-- verify_pipeline.py                # End-to-end backend test script
-|-- docs/
-|   |-- architecture.md                   # System architecture specification
-|   |-- design-concept.md                 # Visual design principles & tokens
-|   |-- design.md                         # UI specifications & wireframes
-|   |-- feature.md                        # Complete functional feature index
-|   |-- phases.md                         # Development roadmap
-|   |-- prd.md                            # Product Requirements Document
-|   `-- todo.md                           # Progress tracker
-|-- frontend/
-|   |-- src/
-|   |   |-- app/
-|   |   |   |-- globals.css               # Design tokens, fonts, and animation classes
-|   |   |   |-- layout.tsx                # Root layout & document metadata
-|   |   |   `-- page.tsx                  # Main application container & view coordinator
-|   |   |-- components/
-|   |   |   |-- BacktestView.tsx          # Baseline accuracy comparison charts
-|   |   |   |-- ExplanationPanel.tsx      # Progressive disclosure SHAP evidence
-|   |   |   |-- ForecastChart.tsx         # Recharts shaded confidence band chart
-|   |   |   |-- Header.tsx                # Material switcher, regime badge, refresh action
-|   |   |   |-- OverviewGrid.tsx          # Dual material overview comparison cards
-|   |   |   |-- Sidebar.tsx               # Navigation & live parameter quick controls
-|   |   |   |-- SimulatorView.tsx         # Real-time sensitivity scenario sliders
-|   |   |   |-- SourcesView.tsx           # Searchable public feeds directory & citations
-|   |   |   `-- VerdictCard.tsx           # Hero verdict card with shock Border Beam
-|   |   `-- lib/
-|   |       |-- api.ts                    # API client with zero-downtime cached fallback
-|   |       `-- types.ts                  # TypeScript interfaces
-|   |-- package.json                      # Frontend dependencies
-|   `-- tsconfig.json                     # TypeScript configuration
-|-- .gitignore                            # Root ignore specification
-|-- start.bat                             # One-click Windows launch script
-|-- start.ps1                             # One-click PowerShell launch script
-`-- README.md                             # Project documentation
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── routes_backtest.py        # Walk-forward validation results
+│   │   │   ├── routes_data.py            # On-demand pipeline refresh trigger
+│   │   │   ├── routes_explain.py         # SHAP attribution & citations
+│   │   │   ├── routes_forecast.py        # Quantile curves & confidence bands
+│   │   │   ├── routes_materials.py       # Material catalogue & spot prices
+│   │   │   ├── routes_recommendation.py  # Buy/Wait/Hedge verdicts
+│   │   │   ├── routes_simulation.py      # Live sensitivity parameter simulation
+│   │   │   └── routes_sources.py         # Verified sources catalog & assumptions
+│   │   ├── data_pipeline/
+│   │   │   ├── feature_engineering.py    # Cap proximity, PVC route indices, momentum
+│   │   │   ├── ingest.py                 # SQLite database population & pipeline
+│   │   │   └── seed_data.py              # Curated 2021–2026 historical series & citations
+│   │   ├── decision_engine/
+│   │   │   ├── engine.py                 # Buy / Wait / Hedge evaluation logic
+│   │   │   └── explainability.py         # Factor template mapping & attribution
+│   │   ├── forecast_engine/
+│   │   │   ├── backtest.py               # Walk-forward validator vs naive baseline
+│   │   │   ├── model.py                  # LightGBM quantile regression engine
+│   │   │   └── regime.py                 # Calm vs shock volatility classifier
+│   │   ├── config.py                     # App configuration & procurement defaults
+│   │   ├── database.py                   # SQLite connection & schema initialization
+│   │   ├── main.py                       # FastAPI application bootstrap & CORS
+│   │   ├── models.py                     # SQLAlchemy ORM & Pydantic schemas
+│   │   └── services.py                   # Service layer connecting models & API
+│   ├── requirements.txt                  # Python dependencies
+│   ├── run_server.py                     # Backend server entrypoint
+│   └── verify_pipeline.py                # End-to-end backend test script
+├── docs/
+│   ├── architecture.md                   # System architecture specification
+│   ├── design-concept.md                 # Visual design principles & tokens
+│   ├── design.md                         # UI specifications & wireframes
+│   ├── feature.md                        # Complete functional feature index
+│   ├── phases.md                         # Development roadmap
+│   ├── prd.md                            # Product Requirements Document
+│   ├── todo.md                           # Progress tracker
+│   └── walkthrough.md                    # Project walkthrough & validation guide
+├── frontend/
+│   ├── public/
+│   │   ├── logos/
+│   │   │   ├── variation_1.png           # Logo with text (PNG)
+│   │   │   ├── variation_1.svg           # Logo with text (SVG)
+│   │   │   ├── variation_2.png           # Emblem without text (PNG)
+│   │   │   └── variation_2.svg           # Emblem without text (SVG)
+│   │   ├── favicon.ico
+│   │   └── favicon.svg
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── globals.css               # Design tokens, fonts, and animation classes
+│   │   │   ├── layout.tsx                # Root layout & document metadata
+│   │   │   └── page.tsx                  # Main application container & view coordinator
+│   │   ├── components/
+│   │   │   ├── BacktestView.tsx          # Baseline accuracy comparison charts
+│   │   │   ├── ExplanationPanel.tsx      # Progressive disclosure SHAP evidence
+│   │   │   ├── ForecastChart.tsx         # Recharts shaded confidence band chart
+│   │   │   ├── Header.tsx                # Material switcher, regime badge, refresh action
+│   │   │   ├── OverviewGrid.tsx          # Dual material overview comparison cards
+│   │   │   ├── Sidebar.tsx               # Navigation & live parameter quick controls
+│   │   │   ├── SimulatorView.tsx         # Real-time sensitivity scenario sliders
+│   │   │   ├── SourcesView.tsx           # Searchable public feeds directory & citations
+│   │   │   └── VerdictCard.tsx           # Hero verdict card with shock Border Beam
+│   │   └── lib/
+│   │       ├── api.ts                    # API client with zero-downtime cached fallback
+│   │       └── types.ts                  # TypeScript interfaces
+│   ├── package.json                      # Frontend dependencies
+│   └── tsconfig.json                     # TypeScript configuration
+├── install.bat                           # One-click Windows dependency installer
+├── start.bat                             # One-click Windows launch script
+├── start.ps1                             # One-click PowerShell launch script
+├── LICENSE                               # GNU General Public License v3.0
+└── README.md                             # Project documentation
 ```
 
 ---
@@ -262,4 +270,4 @@ npm run build
 
 ## 10. License
 
-This project is developed for the Smart Buy AI Raw Material Price Prediction challenge and is licensed under the MIT License.
+This project is developed for the Smart Buy AI Raw Material Price Prediction challenge and is licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See the [LICENSE](LICENSE) file for details.

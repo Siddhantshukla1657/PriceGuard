@@ -75,7 +75,7 @@ export const VerdictCard: React.FC<VerdictCardProps> = ({
       <div className="flex items-center justify-between relative z-10 mb-4">
         <div className="flex items-center gap-2.5">
           <img
-            src="/logos/without text.svg"
+            src="/logos/variation_2.svg"
             alt="PriceGuard"
             className="w-4 h-4 object-contain brightness-0 invert opacity-90"
           />
